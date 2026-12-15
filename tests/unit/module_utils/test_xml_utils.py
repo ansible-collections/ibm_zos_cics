@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# (c) Copyright IBM Corp. 2025
+# (c) Copyright IBM Corp. 2025,2026
 # Apache License, Version 2.0 (see https://opensource.org/licenses/Apache-2.0)
 
 from __future__ import absolute_import, division, print_function
@@ -8,11 +8,10 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 from collections import OrderedDict
-from xml.etree.ElementTree import ParseError
 
 import pytest
 from ansible_collections.ibm.ibm_zos_cics.plugins.module_utils._xml_utils import (
-    parse_xml, unparse_xml)
+    ParseError, parse_xml, unparse_xml)
 
 
 def get_test_xml_data():
@@ -164,6 +163,28 @@ def test_parse_xml_invalid_raises_parse_error():
 def test_parse_xml_empty_string_raises_parse_error():
     with pytest.raises(ParseError):
         parse_xml('')
+
+
+def test_parse_xml_allows_doctype_without_entities():
+    result = parse_xml('<!DOCTYPE response><response><item/></response>')
+
+    assert result == OrderedDict([('response', OrderedDict([('item', None)]))])
+
+
+def test_parse_xml_rejects_entity_declaration():
+    with pytest.raises(ParseError):
+        parse_xml(
+            '<!DOCTYPE response [<!ENTITY name "value">]>'
+            '<response>&name;</response>'
+        )
+
+
+def test_parse_xml_rejects_external_entity():
+    with pytest.raises(ParseError):
+        parse_xml(
+            '<!DOCTYPE response [<!ENTITY name SYSTEM "file:///etc/hello">]>'
+            '<response>&name;</response>'
+        )
 
 
 def test_unparse_xml():

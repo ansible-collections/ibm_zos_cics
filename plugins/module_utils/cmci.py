@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# (c) Copyright IBM Corp. 2020,2025
+# (c) Copyright IBM Corp. 2020,2026
 # Apache License, Version 2.0 (see https://opensource.org/licenses/Apache-2.0)
 from __future__ import (absolute_import, division, print_function)
 from http.client import HTTPResponse, RemoteDisconnected
@@ -12,9 +12,8 @@ __metaclass__ = type
 from ansible.module_utils.basic import AnsibleModule, env_fallback
 from ansible.module_utils.urls import Request
 from ansible_collections.ibm.ibm_zos_cics.plugins.module_utils._xml_utils import (
-    parse_xml, unparse_xml)
+    ParseError, parse_xml, unparse_xml)
 from collections import OrderedDict
-from xml.etree.ElementTree import ParseError
 import re
 import traceback
 import urllib

@@ -1,15 +1,40 @@
 # -*- coding: utf-8 -*-
 
-# (c) Copyright IBM Corp. 2025
+# (c) Copyright IBM Corp. 2025,2026
 # Apache License, Version 2.0 (see https://opensource.org/licenses/Apache-2.0)
 
 from __future__ import absolute_import, division, print_function
 
 __metaclass__ = type
 
-import xml.etree.ElementTree as ET
+# Bandit flags xml.etree because of entity expansion attacks. parse_xml calls _reject_entities
+# which blocks entity declarations before parsing, as defusedxml does by default.
+import xml.etree.ElementTree as ET  # nosec B405
+from xml.parsers import expat
 from collections import OrderedDict
 from typing import Any, Iterable, Optional
+
+ParseError = ET.ParseError
+
+
+def _reject_entities(xml_string):
+    # type: (str) -> None
+    """
+    Raise ParseError if the document declares an entity or references an
+    external one. ElementTree doesn't expose Expat's handlers for these, so
+    this runs a separate Expat pass first, with handlers that raise.
+    """
+    def forbid(*args):
+        raise ParseError('Entity declarations are not allowed')
+
+    parser = expat.ParserCreate()
+    parser.EntityDeclHandler = forbid
+    parser.UnparsedEntityDeclHandler = forbid
+    parser.ExternalEntityRefHandler = forbid
+    try:
+        parser.Parse(xml_string, True)
+    except expat.ExpatError as e:
+        raise ParseError(str(e))
 
 
 def parse_xml(xml_string, strip_namespaces=None, force_list=None):
@@ -23,11 +48,13 @@ def parse_xml(xml_string, strip_namespaces=None, force_list=None):
         attribute names.
     force_list: tag names that always produce a list, even for a single child.
 
-    Raises xml.etree.ElementTree.ParseError if the document is empty or is not
-    valid XML.
+    Raises ParseError if the document is empty, is not valid XML, or declares
+    an entity.
     """
     # An XML declaration is only valid at the very start of the document
-    root = ET.fromstring(xml_string.strip())
+    xml_string = xml_string.strip()
+    _reject_entities(xml_string)
+    root = ET.fromstring(xml_string)  # nosec B314
 
     return _element_to_dict(
         root,
