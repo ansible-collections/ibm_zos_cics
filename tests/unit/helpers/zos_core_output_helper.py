@@ -12,6 +12,7 @@ from __future__ import absolute_import, division, print_function
 
 __metaclass__ = type
 
+import contextlib
 import json
 
 from ansible.module_utils import basic
@@ -21,6 +22,15 @@ try:
     from unittest.mock import MagicMock, patch
 except ImportError:
     from mock import MagicMock, patch
+
+try:
+    # ansible-core 2.19+ requires a serialization profile to be set for module args
+    from ansible.module_utils.testing import patch_module_args
+except ImportError:
+    @contextlib.contextmanager
+    def patch_module_args(args):
+        with patch.object(basic, "_ANSIBLE_ARGS", to_bytes(json.dumps({"ANSIBLE_MODULE_ARGS": args}))):
+            yield
 
 from ansible_collections.ibm.ibm_zos_core.plugins.modules import zos_operator, zos_tso_command
 
@@ -47,8 +57,7 @@ def _fail_json(self, **kwargs):
 
 
 def _run_real_module(module_main, module_args):
-    args = json.dumps({"ANSIBLE_MODULE_ARGS": module_args})
-    with patch.object(basic, "_ANSIBLE_ARGS", to_bytes(args)), \
+    with patch_module_args(module_args), \
             patch.object(basic.AnsibleModule, "exit_json", _exit_json), \
             patch.object(basic.AnsibleModule, "fail_json", _fail_json):
         try:
