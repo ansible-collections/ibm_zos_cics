@@ -117,6 +117,11 @@ def test_console_error_install():
     )
 
 
+def test_tso_status_response_has_max_rc():
+    # _add_status_execution reads the top-level max_rc from the zos_tso_command response
+    assert "max_rc" in get_tso_status_response()
+
+
 def test_get_job_info_from_status_1_running():
     job_name = "JOBNAM"
     job_id = "JOB12345"

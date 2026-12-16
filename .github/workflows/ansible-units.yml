@@ -12,24 +12,36 @@ permissions:
 
 jobs:
   units:
-    name: Units (ansible-core ${{ matrix.ansible-core }}, Python ${{ matrix.python-version }})
+    name: Units (ansible-core ${{ matrix.ansible-core }}, Python ${{ matrix.python-version }}, zos_core ${{ matrix.zos-core-label }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { ansible-core: "2.16", python-version: "3.12" }
-          - { ansible-core: "2.17", python-version: "3.12" }
-          - { ansible-core: "2.18", python-version: "3.12" }
-          - { ansible-core: "2.18", python-version: "3.13" }
-          - { ansible-core: "2.19", python-version: "3.12" }
-          - { ansible-core: "2.19", python-version: "3.13" }
-          - { ansible-core: "2.20", python-version: "3.12" }
-          - { ansible-core: "2.20", python-version: "3.14" }
-          - { ansible-core: "2.21", python-version: "3.12" }
-          - { ansible-core: "2.21", python-version: "3.14" }
-          - { ansible-core: "2.22", python-version: "3.13" }
-          - { ansible-core: "2.22", python-version: "3.14" }
+          - { ansible-core: "2.16", python-version: "3.12", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.17", python-version: "3.12", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.18", python-version: "3.12", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.18", python-version: "3.13", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.19", python-version: "3.12", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.19", python-version: "3.13", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.20", python-version: "3.12", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.20", python-version: "3.14", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.21", python-version: "3.12", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.21", python-version: "3.14", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.22", python-version: "3.13", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.22", python-version: "3.14", zos-core-label: "1.x", zos-core: "ibm.ibm_zos_core:>=1.0.0,<2.0.0" }
+          - { ansible-core: "2.16", python-version: "3.12", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.17", python-version: "3.12", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.18", python-version: "3.12", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.18", python-version: "3.13", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.19", python-version: "3.12", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.19", python-version: "3.13", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.20", python-version: "3.12", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.20", python-version: "3.14", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.21", python-version: "3.12", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.21", python-version: "3.14", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.22", python-version: "3.13", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
+          - { ansible-core: "2.22", python-version: "3.14", zos-core-label: "2.x", zos-core: "ibm.ibm_zos_core:>=2.0.0,<3.0.0" }
 
     steps:
       - name: Checkout repository
@@ -46,7 +58,7 @@ jobs:
         run: python -m pip install "ansible-core~=${{ matrix.ansible-core }}.0" pytest pytest-mock pytest-xdist mock xmltodict
 
       - name: Install collection dependencies
-        run: ansible-galaxy collection install "ibm.ibm_zos_core:>=1.0.0,<2.0.0" -p .
+        run: ansible-galaxy collection install "${{ matrix.zos-core }}" -p .
 
       - name: Run ansible-test units
         working-directory: ansible_collections/ibm/ibm_zos_cics
