@@ -46,15 +46,7 @@ WRITE_FAILURES = [
 ]
 
 READ_FAILURES = [
-    pytest.param(
-        ZOAU_1_3, ZOAUResponse(rc=8, stderr_response="read failed"),
-        id="1.3.x-ZOAUException",
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason="Existing bug: _execute_dfhrmutl builds MVSExecutionException with msg/rc/stdout/stderr "
-                   "arguments, which its constructor does not accept"
-        ),
-    ),
+    pytest.param(ZOAU_1_3, ZOAUResponse(rc=8, stderr_response="read failed"), id="1.3.x-ZOAUException"),
     pytest.param(ZOAU_1_4, OSError(67, "Unable to read dataset"), id="1.4.x-OSError"),
 ]
 

@@ -62,12 +62,14 @@ class DatasetWriteError(Exception):
     pass
 
 
-def _exceptions():
-    return SimpleNamespace(
+def _exceptions(version):
+    exceptions = SimpleNamespace(
         ZOAUException=ZOAUException,
         DatasetWriteException=DatasetWriteException,
-        DatasetWriteError=DatasetWriteError,
     )
+    if version == ZOAU_1_4:
+        exceptions.DatasetWriteError = DatasetWriteError
+    return exceptions
 
 
 def zoau_1_3(write_error=None, read_error=None, read_content=""):
@@ -90,7 +92,7 @@ def zoau_1_3(write_error=None, read_error=None, read_content=""):
         read=MagicMock(side_effect=read),
         delete=MagicMock(return_value=0),
     )
-    return ZOAUApi(datasets, _exceptions())
+    return ZOAUApi(datasets, _exceptions(ZOAU_1_3))
 
 
 def zoau_1_4(write_error=None, read_error=None, read_content=""):
@@ -113,7 +115,7 @@ def zoau_1_4(write_error=None, read_error=None, read_content=""):
         read=MagicMock(side_effect=read),
         delete=MagicMock(return_value=0),
     )
-    return ZOAUApi(datasets, _exceptions())
+    return ZOAUApi(datasets, _exceptions(ZOAU_1_4))
 
 
 def get_zoau(version, write_error=None, read_error=None, read_content=""):

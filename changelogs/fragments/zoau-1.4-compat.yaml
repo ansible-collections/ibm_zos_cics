@@ -1,0 +1,3 @@
+bugfixes:
+  - region_jcl - Fixed handling of the JCL data set write for ZOAU 1.4.0 and later, which no longer returns a return code and raises different exceptions on failure.
+  - global_catalog - Fixed reporting of a failure to read the DFHRMUTL SYSPRINT data set, for ZOAU 1.4.0 and later and for ZOAU 1.3.x.

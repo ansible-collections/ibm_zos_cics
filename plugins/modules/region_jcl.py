@@ -698,12 +698,13 @@ class AnsibleRegionJCLModule(DataSet):
         executions = []
 
         try:
+            # ZOAU raises an exception on failure. ZOAU 1.3.x also returns the return code,
+            # ZOAU 1.4.0 and later return None.
             rc = datasets.write(data_set_name, jcl)
-            # If rc != 0, ZOAU raises an exception
             executions.append(
                 _execution(
                     name="Copy JCL contents to data set",
-                    rc=rc,
+                    rc=rc or 0,
                     stdout="",
                     stderr=""
                 )
@@ -715,6 +716,17 @@ class AnsibleRegionJCLModule(DataSet):
                     rc=e.response.rc,
                     stdout=e.response.stdout_response,
                     stderr=e.response.stderr_response
+                )
+            ])
+        except Exception as e:
+            # ZOAU 1.4.0 and later raise DatasetWriteError, ValueError, FileExistsError or
+            # RuntimeError rather than DatasetWriteException
+            raise MVSExecutionException("Failed to copy JCL content to data set", [
+                _execution(
+                    name="Copy JCL contents to data set",
+                    rc=1,
+                    stdout="",
+                    stderr=str(e)
                 )
             ])
 
