@@ -318,9 +318,18 @@ def format_shutdown_command(job_name, stop_mode, sdtran=None, no_sdtran=None):
     return shutdown_command
 
 
+def _get_response_lines(response):
+    # ibm_zos_core 2.0.0 renamed the `content` return value of zos_operator and
+    # zos_tso_command to `stdout_lines`. Prefer the new name, fall back to the old one.
+    lines = response.get("stdout_lines")
+    if lines is None:
+        lines = response.get("content")
+    return lines or []
+
+
 def get_console_errors(shutdown_result):
     shutdown_stdout = (
-        "".join(shutdown_result.get("content", []))
+        "".join(_get_response_lines(shutdown_result))
         .replace(" ", "")
         .replace("\n", "")
         .upper()
@@ -339,7 +348,7 @@ def get_console_errors(shutdown_result):
 
 
 def _get_job_info_from_status(tso_query_response, job_name):
-    tso_response_content = tso_query_response["output"][0].get("content")
+    tso_response_content = _get_response_lines(tso_query_response["output"][0])
     pattern = r"{0}".format(job_name)
     job_strings = [
         line for line in tso_response_content if re.search(pattern, line)]
@@ -362,8 +371,8 @@ def _get_job_status_name_id(tso_status_command_response, job_name, job_id):
     if len(tso_status_command_response.get("output", [])) != 1:
         raise AnsibleActionFail("Output not received for TSO STATUS command")
 
-    tso_response_content = tso_status_command_response["output"][0].get(
-        "content")
+    tso_response_content = _get_response_lines(
+        tso_status_command_response["output"][0])
     pattern = r"{0}\({1}\)".format(job_name, job_id)
     jobs = [line for line in tso_response_content if re.search(pattern, line)]
     if len(jobs) == 0:

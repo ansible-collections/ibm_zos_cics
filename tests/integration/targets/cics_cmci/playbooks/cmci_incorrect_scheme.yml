@@ -3,7 +3,7 @@
 ---
 - name: CMCI Incorrect Scheme Integration Test
   hosts: all
-  gather_facts: true
+  gather_facts: false
 
   tasks:
     - name: Test https with incorrect scheme

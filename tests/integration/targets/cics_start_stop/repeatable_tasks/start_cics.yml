@@ -21,13 +21,14 @@
     fail_msg: "Start CICS module failed"
 
 - name: Check jobs running
-  ibm.ibm_zos_core.zos_job_query:
-    job_id: "{{ start_result.stdout }}"
+  ansible.builtin.command:
+    cmd: "jls {{ start_result.stdout }}"
   register: running_result
+  changed_when: false
 
 - name: Assert CICS started
   ansible.builtin.assert:
     that:
-      - running_result.jobs | selectattr("ret_code", 'equalto', None) | list | length > 0
-      - running_result.failed != True
+      - running_result.rc == 0
+      - start_result.stdout in running_result.stdout
     fail_msg: "CICS Region did not start successfully"

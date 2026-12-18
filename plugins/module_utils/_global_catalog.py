@@ -140,10 +140,19 @@ def _execute_dfhrmutl(location, sdfhload, cmd=""):   # type: (str, str, str) -> 
         datasets.delete(sysprint.name)
     except exceptions.ZOAUException as e:
         raise MVSExecutionException(
-            msg="Unable to read SYSPRINT dataset {0}".format(sysprint.name),
-            rc=e.response.rc,
-            stdout=e.response.stdout_response,
-            stderr=e.response.stderr_response
+            "Unable to read SYSPRINT dataset {0}".format(sysprint.name),
+            [_execution(
+                name="Read DFHRMUTL SYSPRINT",
+                rc=e.response.rc,
+                stdout=e.response.stdout_response,
+                stderr=e.response.stderr_response
+            )]
+        )
+    except Exception as e:
+        # ZOAU 1.4.0 and later do not wrap read failures in a ZOAUException
+        raise MVSExecutionException(
+            "Unable to read SYSPRINT dataset {0}".format(sysprint.name),
+            [_execution(name="Read DFHRMUTL SYSPRINT", rc=1, stdout="", stderr=str(e))]
         )
 
     return response

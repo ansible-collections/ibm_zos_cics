@@ -1,0 +1,2 @@
+bugfixes:
+  - stop_region - Fixed compatibility with ibm_zos_core 2.0.0, which renamed the ``content`` return value of ``zos_operator`` and ``zos_tso_command`` to ``stdout_lines``. Both ibm_zos_core 1.x and 2.x are supported.
