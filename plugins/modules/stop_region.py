@@ -358,9 +358,15 @@ class AnsibleStopCICSModule(object):
         }
 
 
+def _is_not_found_placeholder(job):  # type: (dict) -> bool
+    # When no job matches, ibm_zos_core returns a placeholder entry rather than an empty list.
+    # Newer versions flag it with job_not_found; all versions give it the wildcard job name.
+    return bool(job.get("job_not_found")) or job.get("job_name") == "*"
+
+
 def get_jobs_wrapper(job_id):  # type: (str) -> list[dict]
     try:
-        return job_status(job_id=job_id)
+        return [job for job in job_status(job_id=job_id) if not _is_not_found_placeholder(job)]
     except JobFetchException as e:
         response = e.response
 
